@@ -1857,6 +1857,17 @@ void main() {
     expect(find.byType(SettingsPage), findsOneWidget);
   });
 
+  testWidgets('opens the groups of the menu on a phone that asks for less motion', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await _home(tester, FakeServer());
+    await _openSection(tester, 'Goals');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await _openSection(tester, 'API keys');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('leaves out what is turned off on the server', (tester) async {
     await _home(tester, FakeServer()..hasPlans = false);
     await tester.tap(find.byType(OwnAvatar));

@@ -38,10 +38,7 @@ class FoldingGroups extends StatelessWidget {
             onTap: () => onOpen(group.label == open ? '' : group.label),
           ),
         ),
-        AnimatedSize(
-          duration: _duration(context),
-          curve: Curves.easeOutCubic,
-          alignment: Alignment.topCenter,
+        _Fold(
           child: group.label == open
               ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: group.children)
               : const SizedBox(width: double.infinity),
@@ -49,9 +46,22 @@ class FoldingGroups extends StatelessWidget {
       ],
     ],
   );
+}
 
-  Duration _duration(BuildContext context) =>
-      MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200);
+const _folding = Duration(milliseconds: 200);
+
+Duration _duration(BuildContext context) => MediaQuery.disableAnimationsOf(context) ? Duration.zero : _folding;
+
+/// Grows and shrinks with what it holds. AnimatedSize fails with a duration of zero, so it is left out for less motion.
+class _Fold extends StatelessWidget {
+  const _Fold({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.disableAnimationsOf(context)
+      ? child
+      : AnimatedSize(duration: _folding, curve: Curves.easeOutCubic, alignment: Alignment.topCenter, child: child);
 }
 
 /// One line of the menu or the settings.
